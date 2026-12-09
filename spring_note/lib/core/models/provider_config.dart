@@ -28,6 +28,7 @@ class ProviderConfig {
     'Qwen DashScope',
     'Kimi',
     'OpenRouter',
+    'AI/ML API',
     'SiliconFlow',
     'Ollama',
     'Google',
@@ -185,6 +186,29 @@ class ProviderConfig {
           ModelConfig(
             modelId: 'anthropic/claude-sonnet-4',
             displayName: 'Claude Sonnet 4',
+            inputModes: ['text', 'image'],
+          ),
+        ],
+      );
+    }
+    if (normalized == 'aimlapi') {
+      return ProviderConfig(
+        id: _makeId('AI/ML API'),
+        enabled: true,
+        name: 'AI/ML API',
+        protocol: 'openaiCompatible',
+        apiKey: '',
+        baseUrl: 'https://api.aimlapi.com/v1',
+        apiPath: '/chat/completions',
+        models: const [
+          ModelConfig(
+            modelId: 'openai/gpt-4.1-mini',
+            displayName: 'GPT-4.1 Mini',
+            inputModes: ['text', 'image'],
+          ),
+          ModelConfig(
+            modelId: 'anthropic/claude-sonnet-4.6',
+            displayName: 'Claude Sonnet 4.6',
             inputModes: ['text', 'image'],
           ),
         ],
