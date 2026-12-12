@@ -25,6 +25,19 @@ add_executable(${BINARY_NAME} WIN32
 # that need different build settings.
 apply_standard_settings(${BINARY_NAME})
 
+add_library(springnote_crash_dump STATIC "crash_dump.cpp")
+apply_standard_settings(springnote_crash_dump)
+set_target_properties(springnote_crash_dump PROPERTIES
+  ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+target_link_libraries(springnote_crash_dump PRIVATE dbghelp shell32)
+target_link_libraries(${BINARY_NAME} PRIVATE springnote_crash_dump)
+
+add_executable(crash_dump_test EXCLUDE_FROM_ALL "../tests/crash_dump_test.cpp")
+apply_standard_settings(crash_dump_test)
+target_link_libraries(crash_dump_test PRIVATE springnote_crash_dump)
+set_target_properties(crash_dump_test PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests")
+
 # Add preprocessor definitions for the build version.
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION=\"${FLUTTER_VERSION}\"")
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_MAJOR=${FLUTTER_VERSION_MAJOR}")

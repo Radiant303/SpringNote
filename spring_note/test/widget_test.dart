@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -97,6 +98,46 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pump();
     expect(find.text('偏好设置'), findsOneWidget);
+  });
+
+  testWidgets('rapid sidebar clicks after startup keep the active page in sync', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    expect(tester.binding.semanticsEnabled, isTrue);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AppShell(
+          localDataState: _testLocalDataState(),
+          updateCheckService: _IdleUpdateCheckService(),
+        ),
+      ),
+    );
+
+    final sidebar = find.byType(GlobalSidebar);
+    const buttons = [
+      (Icons.sticky_note_2_outlined, AppSection.notes),
+      (Icons.menu_book_outlined, AppSection.memory),
+      (Icons.settings_outlined, AppSection.settings),
+      (Icons.settings_outlined, AppSection.settings),
+      (Icons.dashboard_outlined, AppSection.home),
+    ];
+    for (var round = 0; round < 3; round++) {
+      for (final (icon, section) in buttons) {
+        await tester.tap(
+          find.descendant(of: sidebar, matching: find.byIcon(icon)),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(tester.widget<GlobalSidebar>(sidebar).selectedSection, section);
+        expect(tester.takeException(), isNull);
+      }
+    }
   });
 
   testWidgets('wallpaper theme keeps state surfaces readable', (
