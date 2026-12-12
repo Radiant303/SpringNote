@@ -115,6 +115,14 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Ensure unzip is available for Flutter
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null; then
+            choco install unzip --yes --no-progress
+          fi
+          unzip -v
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
