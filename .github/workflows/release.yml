@@ -143,8 +143,8 @@ jobs:
         shell: pwsh
         run: |
           $runtimePath = "installer\prerequisites\VC_redist.x64.exe"
-          $expectedVersion = "14.51.36247.0"
-          $expectedHash = "843068991DAAA1F73AD9F6239BCE4D0F6A07A51F18C37EA2A867E9BECA71295C"
+          $expectedVersion = "14.52.37025.0"
+          $expectedHash = "7ACA0477C32519E54D888102ECF02495C8C05F83D61858A73BF75958DDC29835"
 
           if (-not (Test-Path -LiteralPath $runtimePath)) {
             throw "Pinned VC++ Redistributable is missing."
@@ -192,15 +192,15 @@ jobs:
           }
 
           $compilerVersion = [version]$compilerVersionMatch.Groups[1].Value
-          # NOTE: The pinned VC++ Redistributable (14.51.36247.0) is the latest
+          # NOTE: The pinned VC++ Redistributable (14.52.37025.0) is the latest
           # publicly available from https://aka.ms/vc14/vc_redist.x64.exe, while
-          # the windows-latest runner may already ship a newer 14.51 toolset.
+          # the windows-latest runner may already ship a newer 14.52 toolset.
           # Patch-level gaps are acceptable because all v14.x runtimes are binary
           # compatible; the dumpbin linker-version check below still guards
-          # against binaries that require a newer minor runtime (e.g. 14.52).
+          # against binaries that require a newer minor runtime (e.g. 14.53).
           # When that happens, download the latest redistributable, replace
           # installer/prerequisites/VC_redist.x64.exe, and bump the pins above.
-          $maximumCompilerVersion = [version]"19.51.99999.0"
+          $maximumCompilerVersion = [version]"19.52.99999.0"
           if ($compilerVersion -gt $maximumCompilerVersion) {
             throw "MSVC $compilerVersion is newer than the pinned VC++ Runtime supports."
           }
@@ -224,7 +224,7 @@ jobs:
               if ($linkerMatch.Success) {
                 $major = [int]$linkerMatch.Groups[1].Value
                 $minor = [int]$linkerMatch.Groups[2].Value
-                if (($major -gt 14) -or (($major -eq 14) -and ($minor -gt 51))) {
+                if (($major -gt 14) -or (($major -eq 14) -and ($minor -gt 52))) {
                   $unsupported += "$($_.Name): $major.$minor"
                 }
               }
